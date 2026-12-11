@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Kozya_AI" />
   <link rel="apple-touch-icon" href="icon.png" />
   <title>Kozya_AI</title>
-<script src="https://tailwindcss.com"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#090d16] text-slate-100 h-dvh flex flex-col overflow-hidden">
 
@@ -427,9 +427,9 @@ body: JSON.stringify({ api_key: tvKey, query: text, max_results: 3 })
 const sd = await sr.json();
 ctx = '\nПоиск:\n' + (sd.results || []).map(r => ${r.title}: ${r.content}).join('\n');
 }
-const res = await fetch('openrouter.ai', {
-method: 'POST',
-headers: { 'Authorization': Bearer ${orKey}, 'Content-Type': 'application/json' },
+const res = await fetch('https://huggingface.co', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${orKey}`, 'Content-Type': 'application/json' },
 body: JSON.stringify({
 model: 'deepseek/deepseek-chat:free',
 messages: [
