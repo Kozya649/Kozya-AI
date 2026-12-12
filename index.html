@@ -445,7 +445,7 @@ max_tokens: 800
 })
 });
 const data = await res.json();
-let reply = data.choices?.[0]?.message?.content || data.error?.message || data.error || 'Ошибка ответа';
+let reply = (data.choices && data.choices[0] && data.choices[0].message) ? data.choices[0].message.content : (data.error ? (data.error.message || data.error) : 'Ошибка ответа');
 reply = String(reply).replace(/qwen|deepseek|дип\s?сик|alibaba/gi, 'Kozya_AI');
 bot.textContent = reply;
 chat.msgs.push({ role: 'assistant', text: reply });
