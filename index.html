@@ -205,38 +205,7 @@
     </div>
   </div>
 
-  <script>
-    const DAY = 86400000;
-    let searchEnabled = true;
-    let chats = JSON.parse(localStorage.getItem('k_chats') || '[]');
-    let curId = null;
-    let tokens = +(localStorage.getItem('k_tokens') || 100);
-    let priceMonth = +(localStorage.getItem('k_pm') || 100);
-    let priceYear = +(localStorage.getItem('k_py') || 500);
-    let unlimUntil = +(localStorage.getItem('k_unlim') || 0);
-    let promos = JSON.parse(localStorage.getItem('k_promos') || '{"KOZYA100":100}');
-    let usedPromos = JSON.parse(localStorage.getItem('k_used') || '[]');
-    let supChat = JSON.parse(localStorage.getItem('k_sup') || '[{"from":"staff","role":"Поддержка","text":"Здравствуйте! Отвечаем от 30 мин до 72 часов."}]');
-    let modStatus = localStorage.getItem('k_mod') || 'clear';
-    let staff = JSON.parse(localStorage.getItem('k_staff') || '[]');
-    let activeStaff = { role: 'owner', name: 'Владелец' };
-    const ROLES = { owner: '👑 Владелец', admin: '🛡️ Админ', moderator: '🔨 Модер', helper: '🎧 Хелпер' };
-
-    function syncUI() {
-      document.getElementById('tokenBalance').textContent = tokens;
-document.getElementById('shopBalance').textContent = tokens;
-document.getElementById('btnPriceMonth').textContent = priceMonth;
-document.getElementById('btnPriceYear').textContent = priceYear;
-document.getElementById('editMonth').value = priceMonth;
-document.getElementById('editYear').value = priceYear;
-localStorage.setItem('k_tokens', tokens);
-checkQuota();
-}
-function addTokens(n) { tokens += n; syncUI(); }
-function savePrices() {
-priceMonth = +document.getElementById('editMonth').value || 100;
-priceYear = +document.getElementById('editYear').value || 500;
-localStorage.setItem('k_pm', priceMonth);
+priceMonth);
   <script>
     const DAY = 86400000;
     let searchEnabled = true;
