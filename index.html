@@ -147,7 +147,7 @@ inp.value = '';
 var id = 'b' + Date.now();
 chat.innerHTML += '💭 Думаю...';
 try {
-var r = await fetch('https://cdn.huggingface.co', {
+var r = await fetch('https://huggingface.co', {
 method: 'POST',
 headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
 body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', messages: [{ role: 'system', content: 'Ты Kozya_AI, российский ИИ.' }, { role: 'user', content: txt }], max_tokens: 600 })
