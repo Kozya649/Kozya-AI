@@ -470,6 +470,10 @@ localStorage.setItem('k_or', document.getElementById('orKeyInput').value.trim())
 localStorage.setItem('k_tv', document.getElementById('tavilyKeyInput').value.trim());
 closeModal('settingsModal');
 }
+    window.onerror = function(msg, url, line) {
+      alert('Ошибка в строке ' + line + ': ' + msg);
+    };
+
 syncUI();
 setMod(modStatus);
 if (localStorage.getItem('k_user')) document.getElementById('authBtn').textContent = 👤 ${localStorage.getItem('k_user')};
