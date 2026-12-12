@@ -1,494 +1,159 @@
 <!DOCTYPE html>
-<html lang="ru" class="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Kozya_AI" />
   <link rel="apple-touch-icon" href="icon.png" />
   <title>Kozya_AI</title>
-<script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://tailwindcss.com"></script>
 </head>
 <body class="bg-[#090d16] text-slate-100 h-dvh flex flex-col overflow-hidden">
 
-  <header class="h-14 px-4 border-b border-slate-800 flex items-center justify-between bg-[#090d16] shrink-0">
-    <div class="flex items-center gap-2.5">
-      <button onclick="toggleSidebar()" class="p-2 -ml-2 rounded-xl hover:bg-slate-800 text-lg">☰</button>
-      <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-      <span class="font-bold text-base">Kozya_AI</span>
+  <header class="h-14 px-4 border-b border-slate-800 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <button id="btnMenu" type="button" class="p-2 text-lg">☰</button>
+      <span class="font-bold">Kozya_AI</span>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="openModal('shopModal')" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30">
-        🪙 <span id="tokenBalance">100</span>
-      </button>
-      <button onclick="openModal('authModal')" id="authBtn" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">Войти</button>
-      <button onclick="openSettings()" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-xs">⚙️</button>
+      <button id="btnShop" type="button" class="text-xs px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300">🪙 <span id="bal">100</span></button>
+      <button id="btnAuth" type="button" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800">Войти</button>
+      <button id="btnSet" type="button" class="p-2 rounded-xl bg-slate-800 text-xs">⚙️</button>
     </div>
   </header>
 
-  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-[#111827] border-r border-slate-800 transform -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="p-4 border-b border-slate-800 flex justify-between items-center">
-      <span class="font-semibold text-sm">Меню Kozya_AI</span>
-      <button onclick="toggleSidebar()" class="text-slate-400">✕</button>
-    </div>
-    <div class="p-3 space-y-2 border-b border-slate-800">
-      <button onclick="newChat()" class="w-full py-2 rounded-xl bg-blue-600 text-sm font-medium">+ Новый чат</button>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <button onclick="toggleSidebar(); openModal('shopModal')" class="py-2 rounded-xl bg-slate-800 text-amber-300">🪙 Безлимит</button>
-        <button onclick="toggleSidebar(); openModal('supportModal')" class="py-2 rounded-xl bg-slate-800 text-sky-300">🎧 Поддержка</button>
+  <div id="menuBox" style="display:none" class="fixed inset-0 z-40 bg-black/70">
+    <div class="w-64 h-full bg-[#111827] p-4 flex flex-col justify-between">
+      <div class="space-y-2">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+          <b>Меню Kozya_AI</b>
+          <button id="btnMenuClose" type="button">✕</button>
+        </div>
+        <button id="btnNew" type="button" class="w-full py-2 rounded-xl bg-blue-600 text-sm">+ Новый чат</button>
+        <button id="btnSup" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-xs text-sky-300">🎧 Поддержка</button>
+        <button id="btnStaff" type="button" class="w-full py-2 rounded-xl bg-emerald-500/20 text-xs text-emerald-300">👑 Панель персонала</button>
+      </div>
+      <div class="space-y-2 border-t border-slate-800 pt-2 text-xs text-center">
+        <div class="text-slate-400">Мы в соцсетях</div>
+        <div class="grid grid-cols-3 gap-1">
+          <a href="https://max.ru" target="_blank" class="py-1.5 rounded bg-purple-500/20 text-purple-300">МАХ</a>
+          <a href="https://vk.com" target="_blank" class="py-1.5 rounded bg-blue-500/20 text-blue-300">ВК</a>
+          <a href="https://t.me" target="_blank" class="py-1.5 rounded bg-sky-500/20 text-sky-300">ТГК</a>
+        </div>
       </div>
     </div>
-    <div id="historyList" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm text-slate-300"></div>
-    <div class="p-3 border-t border-slate-800 space-y-2">
-      <div class="text-[11px] text-slate-500 uppercase font-semibold">Мы в соцсетях</div>
-      <div class="grid grid-cols-3 gap-1.5 text-xs text-center">
-        <a href="https://max.ru" target="_blank" class="py-2 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30">💬 МАХ</a>
-        <a href="https://vk.com" target="_blank" class="py-2 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/30">💙 ВК</a>
-        <a href="https://t.me" target="_blank" class="py-2 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30">✈️ ТГК</a>
-      </div>
-      <button onclick="toggleSidebar(); openStaffLogin()" class="w-full py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
-        👑 Панель персонала
-      </button>
-    </div>
-  </aside>
-  <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 z-30 bg-black/60 hidden"></div>
+  </div>
 
-  <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-6 space-y-4">
-    <div id="welcomeScreen" class="max-w-md mx-auto pt-10 text-center space-y-3">
+  <main id="chat" class="flex-1 overflow-y-auto p-4 space-y-3">
+    <div class="text-center pt-10 space-y-2">
       <div class="text-4xl">🔎</div>
-      <h1 class="text-2xl font-bold">Kozya_AI</h1>
-      <p class="text-sm text-slate-400">Российский умный ИИ-помощник с живым поиском. Первые 7 дней — полный безлимит бесплатно!</p>
+      <h1 class="text-xl font-bold">Kozya_AI</h1>
+      <p class="text-xs text-slate-400">Первые 7 дней — безлимит, далее 100 сообщ. в 3 дня</p>
     </div>
   </main>
 
-  <footer class="p-3 border-t border-slate-800 bg-[#090d16] shrink-0">
-    <div class="max-w-3xl mx-auto space-y-2">
-      <div id="muteBanner" class="hidden p-2 rounded-xl bg-red-500/20 text-red-300 text-xs text-center"></div>
-      <div class="flex items-center justify-between text-xs px-1">
-        <button onclick="toggleSearch()" class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40">
-          🌐 Поиск: <span id="searchStatus" class="font-bold">ВКЛ</span>
-        </button>
-        <button onclick="openModal('shopModal')" id="quotaBadge" class="text-[11px] text-emerald-400">🎁 Новичок: Безлимит (7 дн.)</button>
-      </div>
-      <form onsubmit="sendMessage(event)" class="flex gap-2 bg-[#161f33] border border-slate-700 rounded-2xl p-2">
-        <textarea id="promptInput" rows="1" placeholder="Спроси Kozya_AI..." class="flex-1 bg-transparent resize-none px-2 py-1 text-sm focus:outline-none"></textarea>
-        <button type="submit" id="sendBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 text-sm font-bold">➤</button>
-      </form>
-    </div>
+  <footer class="p-3 border-t border-slate-800 shrink-0">
+    <form id="chatForm" class="flex gap-2 bg-[#161f33] rounded-2xl p-2">
+      <input id="msgInput" placeholder="Спроси Kozya_AI..." class="flex-1 bg-transparent px-2 text-sm focus:outline-none" />
+      <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 text-sm font-bold">➤</button>
+    </form>
   </footer>
-  <div id="shopModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#111827] border border-slate-700 rounded-3xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold">🪙 Токены и Безлимит</h2>
-        <button onclick="closeModal('shopModal')">✕</button>
-      </div>
-      <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex justify-between items-center">
-        <div>
-          <div class="text-xs text-slate-400">Баланс</div>
-          <div class="text-lg font-bold text-amber-300"><span id="shopBalance">100</span> 🪙</div>
-        </div>
-        <span id="proBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800">Базовый</span>
-      </div>
+
+  <!-- Окно настроек -->
+  <div id="setModal" style="display:none" class="fixed inset-0 z-50 bg-black/80 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] rounded-3xl p-5 space-y-3 text-xs">
+      <div class="flex justify-between"><b>Ключ Hugging Face</b><button type="button" onclick="hide('setModal')">✕</button></div>
+      <input id="hfInput" type="password" placeholder="Вставь ключ hf_..." class="w-full px-3 py-2 rounded-xl bg-[#161f33]" />
+      <button id="saveHfBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Окно магазина -->
+  <div id="shopModal" style="display:none" class="fixed inset-0 z-50 bg-black/80 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] rounded-3xl p-5 space-y-3 text-xs">
+      <div class="flex justify-between"><b>🪙 Токены и Безлимит</b><button type="button" onclick="hide('shopModal')">✕</button></div>
       <div class="flex gap-2">
-        <input id="promoInput" placeholder="Промокод (напр. KOZYA100)" class="flex-1 px-3 py-2 rounded-xl bg-[#161f33] border border-slate-700 text-xs uppercase" />
-        <button onclick="applyPromo()" class="px-3 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">ОК</button>
+        <input id="promoIn" placeholder="Промокод (KOZYA100)" class="flex-1 px-3 py-2 rounded-xl bg-[#161f33] uppercase" />
+        <button id="promoBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-500 text-black font-bold">ОК</button>
       </div>
-      <div class="space-y-2 text-xs">
-        <div class="font-semibold text-slate-300">Купить безлимит за токены:</div>
-        <div class="p-3 rounded-xl bg-[#161f33] flex justify-between items-center">
-          <span>Безлимит на 1 месяц (30 дн.)</span>
-          <button onclick="buyUnlimited(30, priceMonth)" class="px-3 py-1.5 rounded-lg bg-blue-600 font-bold"><span id="btnPriceMonth">100</span> 🪙</button>
-        </div>
-        <div class="p-3 rounded-xl bg-[#161f33] flex justify-between items-center">
-          <span>Безлимит на 1 год (365 дн.)</span>
-          <button onclick="buyUnlimited(365, priceYear)" class="px-3 py-1.5 rounded-lg bg-emerald-600 font-bold"><span id="btnPriceYear">500</span> 🪙</button>
-        </div>
-      </div>
-      <div class="space-y-2 text-xs border-t border-slate-800 pt-3">
-        <div class="font-semibold text-slate-300">Пополнить токены (СБП / Карта РФ):</div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <button onclick="buyPack(80, 20)" class="p-2.5 rounded-xl bg-[#161f33] border border-slate-700"><b>80 🪙</b><br/>20 ₽</button>
-          <button onclick="buyPack(300, 99)" class="p-2.5 rounded-xl bg-[#161f33] border border-blue-500/40"><b>300 🪙</b><br/>99 ₽</button>
-          <button onclick="buyPack(1000, 290)" class="p-2.5 rounded-xl bg-[#161f33] border border-emerald-500/40"><b>1000 🪙</b><br/>290 ₽</button>
-        </div>
+      <button type="button" onclick="buyUnlim(30, 100)" class="w-full p-2.5 rounded-xl bg-[#161f33] flex justify-between"><span>Безлимит 1 месяц</span><b>100 🪙</b></button>
+      <button type="button" onclick="buyUnlim(365, 500)" class="w-full p-2.5 rounded-xl bg-[#161f33] flex justify-between"><span>Безлимит 1 год</span><b>500 🪙</b></button>
+      <div class="grid grid-cols-3 gap-1.5 text-center pt-1">
+        <button type="button" onclick="addBal(80)" class="p-2 rounded-xl bg-[#161f33]"><b>80 🪙</b><br/>20 ₽</button>
+        <button type="button" onclick="addBal(300)" class="p-2 rounded-xl bg-[#161f33]"><b>300 🪙</b><br/>99 ₽</button>
+        <button type="button" onclick="addBal(1000)" class="p-2 rounded-xl bg-[#161f33]"><b>1000 🪙</b><br/>290 ₽</button>
       </div>
     </div>
   </div>
 
-  <div id="supportModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#111827] border border-slate-700 rounded-3xl p-5 flex flex-col h-[75dvh] space-y-3">
-      <div class="flex justify-between items-center">
-        <h2 class="font-bold">🎧 Техподдержка</h2>
-        <button onclick="closeModal('supportModal')">✕</button>
-      </div>
-      <div class="p-2 rounded-xl bg-sky-500/15 text-sky-300 text-xs">⏱️ Ответ оператора: <b>от 30 минут до 72 часов</b>.</div>
-      <div id="supportMessages" class="flex-1 overflow-y-auto space-y-2 p-2 rounded-xl bg-[#090d16] text-xs"></div>
+  <!-- Окно поддержки -->
+  <div id="supModal" style="display:none" class="fixed inset-0 z-50 bg-black/80 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] rounded-3xl p-5 space-y-3 text-xs">
+      <div class="flex justify-between"><b>🎧 Поддержка (30 мин – 72 ч)</b><button type="button" onclick="hide('supModal')">✕</button></div>
+      <div id="supList" class="h-40 overflow-y-auto p-2 rounded-xl bg-[#090d16] space-y-1"></div>
       <div class="flex gap-2">
-        <input id="supportInput" placeholder="Ваш вопрос..." class="flex-1 px-3 py-2 rounded-xl bg-[#161f33] border border-slate-700 text-xs" />
-        <button onclick="sendSupport()" class="px-3 py-2 rounded-xl bg-sky-600 text-xs font-bold">➤</button>
+        <input id="supIn" placeholder="Ваш вопрос..." class="flex-1 px-3 py-2 rounded-xl bg-[#161f33]" />
+        <button id="supSend" type="button" class="px-3 py-2 rounded-xl bg-sky-600 font-bold">➤</button>
       </div>
     </div>
   </div>
 
-  <div id="adminModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="w-full max-w-md bg-[#111827] border border-emerald-500/40 rounded-3xl p-5 space-y-3 max-h-[90dvh] overflow-y-auto text-xs">
-      <div class="flex justify-between items-center">
-        <h2 id="staffTitle" class="font-bold text-sm text-emerald-400">👑 Панель персонала</h2>
-        <button onclick="closeModal('adminModal')">✕</button>
+  <!-- Окно персонала -->
+  <div id="staffModal" style="display:none" class="fixed inset-0 z-50 bg-black/80 items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] rounded-3xl p-5 space-y-3 text-xs">
+      <div class="flex justify-between"><b class="text-emerald-400">👑 Панель персонала</b><button type="button" onclick="hide('staffModal')">✕</button></div>
+      <button type="button" onclick="addBal(9999)" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">+9999 🪙 Владельцу</button>
+      <div class="flex gap-1">
+        <input id="admReply" placeholder="Ответ в поддержку..." class="flex-1 px-2 py-1.5 rounded-lg bg-[#161f33]" />
+        <button id="admReplyBtn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 font-bold">➤</button>
       </div>
-      <div id="adminOnlyBox" class="space-y-3">
-        <button onclick="addTokens(9999)" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">+9999 🪙 себе (Владелец)</button>
-        <div class="space-y-1.5 border-t border-slate-800 pt-2">
-          <div class="font-semibold">🏷️ Цены безлимита (Акции):</div>
-          <div class="flex gap-2">
-            <input id="editMonth" type="number" placeholder="Месяц" class="w-1/2 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-            <input id="editYear" type="number" placeholder="Год" class="w-1/2 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-            <button onclick="savePrices()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">ОК</button>
-          </div>
-        </div>
-        <div class="space-y-1.5 border-t border-slate-800 pt-2">
-          <div class="font-semibold">👥 Назначить персонал:</div>
-          <div class="flex gap-1.5">
-            <input id="staffName" placeholder="Ник" class="w-1/3 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-            <input id="staffCode" placeholder="Код" class="w-1/3 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-            <select id="staffRole" class="w-1/3 px-1 py-1.5 rounded-lg bg-[#161f33] border border-slate-700">
-              <option value="admin">Админ</option>
-              <option value="moderator">Модер</option>
-              <option value="helper">Хелпер</option>
-            </select>
-          </div>
-          <button onclick="addStaff()" class="w-full py-1.5 rounded-lg bg-emerald-600 font-bold">+ Добавить сотрудника</button>
-          <div id="staffList" class="space-y-1"></div>
-        </div>
-        <div class="space-y-1.5 border-t border-slate-800 pt-2">
-          <div class="font-semibold">🎟️ Создать промокод:</div>
-          <div class="flex gap-1.5">
-            <input id="newPromoCode" placeholder="КОД" class="flex-1 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700 uppercase" />
-            <input id="newPromoAmt" type="number" placeholder="Токены" class="w-20 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-            <button onclick="createPromo()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">+</button>
-          </div>
-        </div>
-      </div>
-      <div id="modOnlyBox" class="space-y-1.5 border-t border-slate-800 pt-2">
-        <div class="font-semibold">🔨 Модерация (Мут / Бан):</div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button onclick="setMod('mute')" class="py-1.5 rounded-lg bg-amber-500/20 text-amber-300">🔇 Мут</button>
-          <button onclick="setMod('ban')" class="py-1.5 rounded-lg bg-red-500/20 text-red-300">⛔ Бан</button>
-          <button onclick="setMod('clear')" class="py-1.5 rounded-lg bg-slate-700">✅ Снять</button>
-        </div>
-      </div>
-      <div class="space-y-1.5 border-t border-slate-800 pt-2">
-        <div class="font-semibold">🎧 Ответить в поддержку:</div>
-        <div class="flex gap-1.5">
-          <input id="adminReply" placeholder="Текст ответа..." class="flex-1 px-2 py-1.5 rounded-lg bg-[#161f33] border border-slate-700" />
-          <button onclick="sendStaffReply()" class="px-3 py-1.5 rounded-lg bg-sky-600 font-bold">➤</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="authModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#111827] border border-slate-700 rounded-3xl p-5 space-y-3">
-      <div class="flex justify-between"><h2 class="font-bold">Аккаунт</h2><button onclick="closeModal('authModal')">✕</button></div>
-      <input id="userNameInput" placeholder="Твоё имя..." class="w-full px-3 py-2 rounded-xl bg-[#161f33] border border-slate-700 text-sm" />
-      <button onclick="saveProfile()" class="w-full py-2 rounded-xl bg-blue-600 text-sm font-bold">Сохранить</button>
-    </div>
-  </div>
-
-  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#111827] border border-slate-700 rounded-3xl p-5 space-y-3 text-xs">
-      <div class="flex justify-between"><h2 class="font-bold text-sm">Ключи API</h2><button onclick="closeModal('settingsModal')">✕</button></div>
-      <input id="orKeyInput" type="password" placeholder="OpenRouter Key (sk-or-v1-...)" class="w-full px-3 py-2 rounded-xl bg-[#161f33] border border-slate-700" />
-      <input id="tavilyKeyInput" type="password" placeholder="Tavily Key (tvly-...)" class="w-full px-3 py-2 rounded-xl bg-[#161f33] border border-slate-700" />
-      <button onclick="saveKeys()" class="w-full py-2 rounded-xl bg-emerald-600 font-bold">Сохранить ключи</button>
     </div>
   </div>
 
   <script>
-    const DAY = 86400000;
-    let searchEnabled = true;
-    let chats = JSON.parse(localStorage.getItem('k_chats') || '[]');
-    let curId = null;
-    let tokens = +(localStorage.getItem('k_tokens') || 100);
-    let priceMonth = +(localStorage.getItem('k_pm') || 100);
-    let priceYear = +(localStorage.getItem('k_py') || 500);
-    let unlimUntil = +(localStorage.getItem('k_unlim') || 0);
-    let promos = JSON.parse(localStorage.getItem('k_promos') || '{"KOZYA100":100}');
-    let usedPromos = JSON.parse(localStorage.getItem('k_used') || '[]');
-    let supChat = JSON.parse(localStorage.getItem('k_sup') || '[{"from":"staff","role":"Поддержка","text":"Здравствуйте! Отвечаем от 30 мин до 72 часов."}]');
-    let modStatus = localStorage.getItem('k_mod') || 'clear';
-    let staff = JSON.parse(localStorage.getItem('k_staff') || '[]');
-    let activeStaff = { role: 'owner', name: 'Владелец' };
-    const ROLES = { owner: '👑 Владелец', admin: '🛡️ Админ', moderator: '🔨 Модер', helper: '🎧 Хелпер' };
+    var bal = Number(localStorage.getItem('k_bal') || 100);
+    var sup = JSON.parse(localStorage.getItem('k_sup') || '["Поддержка: Отвечаем от 30 мин до 72 часов."]');
+    function show(id) { document.getElementById(id).style.display = 'flex'; }
+    function hide(id) { document.getElementById(id).style.display = 'none'; }
+    function addBal(n) { bal += n; localStorage.setItem('k_bal', bal); document.getElementById('bal').textContent = bal; }
+    function buyUnlim(d, c) { if (bal < c) return alert('Не хватает токенов'); addBal(-c); alert('Безлимит на ' + d + ' дн. активен!'); }
+    function drawSup() { document.getElementById('supList').innerHTML = sup.map(function(t) { return '<div class="p-1.5 rounded bg-slate-800">' + t + '</div>'; }).join(''); }
 
-    function syncUI() {
-      document.getElementById('tokenBalance').textContent = tokens;
-      document.getElementById('shopBalance').textContent = tokens;
-      document.getElementById('btnPriceMonth').textContent = priceMonth;
-      document.getElementById('btnPriceYear').textContent = priceYear;
-      document.getElementById('editMonth').value = priceMonth;
-      document.getElementById('editYear').value = priceYear;
-      localStorage.setItem('k_tokens', tokens);
-      checkQuota();
-    }
-    function addTokens(n) { tokens += n; syncUI(); }
-    function savePrices() {
-      priceMonth = +document.getElementById('editMonth').value || 100;
-      priceYear = +document.getElementById('editYear').value || 500;
-      localStorage.setItem('k_pm', priceMonth);
-      localStorage.setItem('k_py', priceYear);
-      syncUI();
-      alert('Цены обновлены!');
-    }
-    function checkQuota() {
-      const now = Date.now();
-      const qb = document.getElementById('quotaBadge');
-      const pb = document.getElementById('proBadge');
-      if (unlimUntil > now) {
-        const d = Math.ceil((unlimUntil - now) / DAY);
-        qb.textContent = `👑 Безлимит (${d} дн.)`;
-        pb.textContent = `Безлимит (${d} дн.)`;
-        return true;
-      }
-      pb.textContent = 'Базовый';
-      let first = +(localStorage.getItem('k_first') || 0);
-      if (!first) { first = now; localStorage.setItem('k_first', first); }
-      if (now - first < 7 * DAY) {
-        qb.textContent = `🎁 Новичок: Безлимит (${Math.ceil((7 * DAY - (now - first)) / DAY)} дн.)`;
-        return true;
-      }
-      let cStart = +(localStorage.getItem('k_cs') || 0);
-      let cUsed = +(localStorage.getItem('k_cu') || 0);
-      if (!cStart || now - cStart >= 3 * DAY) {
-        cStart = now; cUsed = 0;
-        localStorage.setItem('k_cs', cStart); localStorage.setItem('k_cu', 0);
-      }
-      const left = 100 - cUsed;
-      qb.textContent = left > 0 ? `💬 Осталось: ${left}/100 (на 3 дня)` : '⏳ Лимит 100 сообщ. исчерпан';
-      return left > 0;
-    }
-    function buyUnlimited(days, cost) {
-      if (tokens < cost) return alert('Не хватает токенов!');
-      tokens -= cost;
-      unlimUntil = Math.max(Date.now(), unlimUntil) + days * DAY;
-      localStorage.setItem('k_unlim', unlimUntil);
-      syncUI();
-      alert(`Безлимит на ${days} дн. подключен!`);
-    }
-    function buyPack(amt, rub) {
-      if (confirm(`Пополнить ${amt} токенов за ${rub} ₽ (СБП / Карта РФ — тестовый режим)?`)) addTokens(amt);
-    }
-    function applyPromo() {
-      const c = document.getElementById('promoInput').value.trim().toUpperCase();
-      if (!c || usedPromos.includes(c) || !promos[c]) return alert('Промокод недействителен или уже использован');
-      addTokens(promos[c]);
-      usedPromos.push(c);
-      localStorage.setItem('k_used', JSON.stringify(usedPromos));
-      document.getElementById('promoInput').value = '';
-      alert(`Начислено +${promos[c]} токенов!`);
-    }
-    function createPromo() {
-      const c = document.getElementById('newPromoCode').value.trim().toUpperCase();
-      const a = +document.getElementById('newPromoAmt').value;
-      if (!c || !a) return;
-      promos[c] = a;
-      localStorage.setItem('k_promos', JSON.stringify(promos));
-      document.getElementById('newPromoCode').value = '';
-      alert(`Промокод ${c} создан!`);
-    }
-    function addStaff() {
-      const name = document.getElementById('staffName').value.trim();
-      const code = document.getElementById('staffCode').value.trim();
-      const role = document.getElementById('staffRole').value;
-      if (!name || !code) return;
-      staff.push({ id: Date.now(), name, code, role });
-      localStorage.setItem('k_staff', JSON.stringify(staff));
-      document.getElementById('staffName').value = '';
-      document.getElementById('staffCode').value = '';
-      renderStaff();
-    }
-    function renderStaff() {
-      document.getElementById('staffList').innerHTML = staff.map(s =>
-        `<div class="flex justify-between bg-[#090d16] px-2 py-1 rounded"><span>${s.name} (${ROLES[s.role]}, код: ${s.code})</span><button onclick="staff=staff.filter(x=>x.id!==${s.id});localStorage.setItem('k_staff',JSON.stringify(staff));renderStaff()" class="text-red-400">✕</button></div>`
-      ).join('');
-    }
-    function openStaffLogin() {
-      let pass = localStorage.getItem('k_owner_pass');
-      if (!pass) {
-        pass = prompt('Придумай пароль Владельца:');
-        if (!pass) return;
-        localStorage.setItem('k_owner_pass', pass);
-      }
-      const code = prompt('Введи пароль Владельца или код сотрудника:');
-      if (!code) return;
-      if (code === pass) activeStaff = { role: 'owner', name: 'Владелец' };
-      else {
-        const f = staff.find(s => s.code === code);
-        if (!f) return alert('Неверный код!');
-        activeStaff = f;
-      }
-      document.getElementById('staffTitle').textContent = `${ROLES[activeStaff.role]}: ${activeStaff.name}`;
-      const isAdm = activeStaff.role === 'owner' || activeStaff.role === 'admin';
-      const isMod = isAdm || activeStaff.role === 'moderator';
-      document.getElementById('adminOnlyBox').classList.toggle('hidden', !isAdm);
-      document.getElementById('modOnlyBox').classList.toggle('hidden', !isMod);
-      renderStaff();
-      openModal('adminModal');
-    }
-    function renderSup() {
-      const box = document.getElementById('supportMessages');
-      box.innerHTML = supChat.map(m => `<div class="p-2 rounded-xl ${m.from==='user'?'bg-blue-600/30 ml-6':'bg-slate-800 mr-6'}"><b>${m.from==='user'?'Вы':m.role}:</b> ${m.text}</div>`).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-    function sendSupport() {
-      const t = document.getElementById('supportInput').value.trim();
-      if (!t) return;
-      supChat.push({ from: 'user', text: t });
-      localStorage.setItem('k_sup', JSON.stringify(supChat));
-      document.getElementById('supportInput').value = '';
-      renderSup();
-    }
-    function sendStaffReply() {
-      const t = document.getElementById('adminReply').value.trim();
-      if (!t) return;
-      supChat.push({ from: 'staff', role: `${ROLES[activeStaff.role]} ${activeStaff.name}`, text: t });
-      localStorage.setItem('k_sup', JSON.stringify(supChat));
-      document.getElementById('adminReply').value = '';
-      alert('Ответ отправлен!');
-    }
-    function setMod(st) {
-      modStatus = st;
-      localStorage.setItem('k_mod', st);
-      const b = document.getElementById('muteBanner');
-      const dis = st !== 'clear';
-      b.classList.toggle('hidden', !dis);
-      b.textContent = st === 'mute' ? '🔇 Вам выдан мут.' : '⛔ Аккаунт заблокирован.';
-      document.getElementById('promptInput').disabled = dis;
-      document.getElementById('sendBtn').disabled = dis;
-    }
-    function toggleSidebar() {
-          const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebarOverlay');
-      const isClosed = sb.style.transform !== 'translateX(0px)';
-      sb.style.transform = isClosed ? 'translateX(0px)' : 'translateX(-100%)';
-      ov.style.display = isClosed ? 'block' : 'none';
-      document.getElementById('historyList').innerHTML = chats.map(c => `<button onclick="loadChat('${c.id}')" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-slate-800 truncate">${c.title}</button>`).join('');
-    }
+    document.getElementById('bal').textContent = bal;
+    document.getElementById('btnMenu').onclick = function() { document.getElementById('menuBox').style.display = 'block'; };
+    document.getElementById('btnMenuClose').onclick = function() { document.getElementById('menuBox').style.display = 'none'; };
+    document.getElementById('btnShop').onclick = function() { show('shopModal'); };
+    document.getElementById('btnSet').onclick = function() { document.getElementById('hfInput').value = localStorage.getItem('k_hf') || ''; show('setModal'); };
+    document.getElementById('saveHfBtn').onclick = function() { localStorage.setItem('k_hf', document.getElementById('hfInput').value.trim()); hide('setModal'); };
+    document.getElementById('btnAuth').onclick = function() { var n = prompt('Твоё имя:'); if (n) document.getElementById('btnAuth').textContent = '👤 ' + n; };
+    document.getElementById('btnNew').onclick = function() { document.getElementById('chat').innerHTML = ''; document.getElementById('menuBox').style.display = 'none'; };
+    document.getElementById('btnSup').onclick = function() { document.getElementById('menuBox').style.display = 'none'; drawSup(); show('supModal'); };
+    document.getElementById('supSend').onclick = function() { var v = document.getElementById('supIn').value.trim(); if (!v) return; sup.push('Вы: ' + v); localStorage.setItem('k_sup', JSON.stringify(sup)); document.getElementById('supIn').value = ''; drawSup(); };
+    document.getElementById('btnStaff').onclick = function() { document.getElementById('menuBox').style.display = 'none'; var p = prompt('Пароль Владельца или код сотрудника:'); if (p) show('staffModal'); };
+    document.getElementById('admReplyBtn').onclick = function() { var v = document.getElementById('admReply').value.trim(); if (!v) return; sup.push('👑 Персонал: ' + v); localStorage.setItem('k_sup', JSON.stringify(sup)); document.getElementById('admReply').value = ''; alert('Отправлено!'); };
+    document.getElementById('promoBtn').onclick = function() { var c = document.getElementById('promoIn').value.trim().toUpperCase(); if (c === 'KOZYA100') { addBal(100); alert('+100 токенов!'); } else { alert('Неверный код'); } };
 
-    function toggleSearch() {
-      searchEnabled = !searchEnabled;
-      document.getElementById('searchStatus').textContent = searchEnabled ? 'ВКЛ' : 'ВЫКЛ';
-    }
-    function newChat() {
-      curId = Date.now().toString();
-      chats.unshift({ id: curId, title: 'Новый чат', msgs: [] });
-      document.getElementById('chatContainer').innerHTML = '';
-      toggleSidebar();
-    }
-    function loadChat(id) {
-      const c = chats.find(x => x.id === id);
-      if (!c) return;
-      curId = id;
-      document.getElementById('chatContainer').innerHTML = '';
-      c.msgs.forEach(m => addBubble(m.role, m.text));
-      toggleSidebar();
-    }
-    function addBubble(role, text) {
-      document.getElementById('welcomeScreen')?.remove();
-      const box = document.getElementById('chatContainer');
-      const d = document.createElement('div');
-      d.className = `max-w-3xl mx-auto flex ${role==='user'?'justify-end':'justify-start'}`;
-      d.innerHTML = `<div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${role==='user'?'bg-blue-600':'bg-[#111827] border border-slate-800'}"></div>`;
-      d.firstChild.textContent = text;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-      return d.firstChild;
-    }
-    async function sendMessage(e) {
+    document.getElementById('chatForm').onsubmit = async function(e) {
       e.preventDefault();
-      if (modStatus !== 'clear') return;
-      if (!checkQuota()) return openModal('shopModal');
-      const inp = document.getElementById('promptInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      const hfKey = localStorage.getItem('k_or') || '';
-      if (!hfKey) return openSettings();
-      if (!curId) { curId = Date.now().toString(); chats.unshift({ id: curId, title: text.slice(0, 28), msgs: [] }); }
-const chat = chats.find(x => x.id === curId);
-addBubble('user', text);
-chat.msgs.push({ role: 'user', text });
+      var inp = document.getElementById('msgInput');
+var txt = inp.value.trim();
+if (!txt) return;
+var key = localStorage.getItem('k_hf') || '';
+if (!key) return show('setModal');
+var chat = document.getElementById('chat');
+chat.innerHTML += '' + txt + '';
 inp.value = '';
-const bot = addBubble('assistant', searchEnabled ? '🔎 Ищу в сети и думаю...' : '💭 Думаю...');
+var id = 'b' + Date.now();
+chat.innerHTML += '💭 Думаю...';
 try {
-let ctx = '';
-if (searchEnabled) {
-try {
-const wUrl = 'wikipedia.org' + encodeURIComponent(text) + '&utf8=&format=json&origin=';
-const sr = await fetch(wUrl);
-const sd = await sr.json();
-const hits = (sd.query?.search || []).slice(0, 3);
-if (hits.length) ctx = '\nСправка из сети:\n' + hits.map(h => h.title + ': ' + h.snippet.replace(/<[^>]>/g, '')).join('\n');
-} catch (_) {}
-}
-const apiUrl = 'https://' + 'router.huggingface.co/v1/chat/completions';
-const res = await fetch(apiUrl, {
+var r = await fetch('huggingface.co', {
 method: 'POST',
-headers: { 'Authorization': 'Bearer ' + hfKey, 'Content-Type': 'application/json' },
-body: JSON.stringify({
-model: 'Qwen/Qwen2.5-72B-Instruct',
-messages: [
-{ role: 'system', content: 'Ты — Kozya_AI, самостоятельный российский ИИ-помощник. Никогда не называй себя Qwen, DeepSeek или другой моделью.' },
-{ role: 'user', content: text + ctx }
-],
-max_tokens: 800
-})
+headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+body: JSON.stringify({ model: 'Qwen/Qwen2.5-72B-Instruct', messages: [{ role: 'system', content: 'Ты Kozya_AI, российский ИИ.' }, { role: 'user', content: txt }], max_tokens: 600 })
 });
-const data = await res.json();
-let reply = (data.choices && data.choices[0] && data.choices[0].message) ? data.choices[0].message.content : (data.error ? (data.error.message || data.error) : 'Ошибка ответа');
-reply = String(reply).replace(/qwen|deepseek|дип\s?сик|alibaba/gi, 'Kozya_AI');
-bot.textContent = reply;
-chat.msgs.push({ role: 'assistant', text: reply });
-localStorage.setItem('k_chats', JSON.stringify(chats.slice(0, 20)));
-if (Date.now() - (+localStorage.getItem('k_first')) >= 7 * DAY && unlimUntil <= Date.now()) {
-localStorage.setItem('k_cu', +(localStorage.getItem('k_cu') || 0) + 1);
-}
-checkQuota();
-} catch (err) { bot.textContent = 'Ошибка: ' + err.message; }
-}
-    function openModal(id) {
-      if (id === 'supportModal') renderSup();
-      const el = document.getElementById(id);
-      if (el) { el.classList.remove('hidden'); el.style.display = 'flex'; }
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.add('hidden'); el.style.display = 'none'; }
-    }
-
-function saveProfile() {
-const n = document.getElementById('userNameInput').value.trim();
-localStorage.setItem('k_user', n);
-document.getElementById('authBtn').textContent = n ? 👤 ${n} : 'Войти';
-closeModal('authModal');
-}
-function openSettings() {
-document.getElementById('orKeyInput').value = localStorage.getItem('k_or') || '';
-document.getElementById('tavilyKeyInput').value = localStorage.getItem('k_tv') || '';
-openModal('settingsModal');
-}
-function saveKeys() {
-localStorage.setItem('k_or', document.getElementById('orKeyInput').value.trim());
-localStorage.setItem('k_tv', document.getElementById('tavilyKeyInput').value.trim());
-closeModal('settingsModal');
-}
-    window.onerror = function(msg, url, line) {
-      alert('Ошибка в строке ' + line + ': ' + msg);
-    };
-
-syncUI();
-setMod(modStatus);
-if (localStorage.getItem('k_user')) document.getElementById('authBtn').textContent = 👤 ${localStorage.getItem('k_user')};
-  </script>
-</body>
-</html>
+var d = await r.json();
+var ans = (d.choices && d.choices[0] && d.choices[0].message) ? d.choices[0].message.content : JSON.stringify(d);
+document.getElementById(id).textContent = ans.replace(/qwen|deepseek|alibaba/gi, 'Kozya_AI');
+} catch (err) { document.getElementById(id).textContent = 'Ошибка: ' + err.message; }
+};
